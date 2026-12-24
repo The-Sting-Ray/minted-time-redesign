@@ -47,7 +47,7 @@ export const sector = (r0, r1, a0, a1, c = 0.02) => {
 };
 
 // Watch-style wheel: rounded teeth, spokes, hub. Tooth 0 is centred on angle 0.
-export const gear = ({ z, m, t = 0.045, spokes = 5, rim = 2.6, hub = 0.09, bore = 0.02, hole = 0, bevel = 0.006, at: z0 = 0, twist = 0 }) => {
+export const gear = ({ z, m, t = 0.045, spokes = 5, rim = 2.6, hub = 0.09, bore = 0.02, hole = 0, bevel = 0.006, at: z0 = 0, twist = 0, spokeW = 0, seg = 40 }) => {
   const rp = z * m / 2, ra = rp + m * 0.95, rf = rp - m * 1.2, pts = [], p = TAU / z;
   for (let i = 0; i < z; i++) {
     const a = i * p;
@@ -57,12 +57,12 @@ export const gear = ({ z, m, t = 0.045, spokes = 5, rim = 2.6, hub = 0.09, bore 
   if (hole) s.holes.push(new THREE.Path().absarc(0, 0, hole, 0, TAU, true));
   else {
     if (spokes && inner - hub > 0.06) for (let i = 0; i < spokes; i++) {
-      const w = Math.min(0.32, 0.045 / inner * 1.4), a0 = i / spokes * TAU + w + twist, a1 = (i + 1) / spokes * TAU - w + twist;
+      const w = spokeW || Math.min(0.32, 0.045 / inner * 1.4), a0 = i / spokes * TAU + w + twist, a1 = (i + 1) / spokes * TAU - w + twist;
       s.holes.push(sector(hub * 1.6, inner, a0, a1, Math.min(0.03, (inner - hub * 1.6) * 0.25)));
     }
     if (bore) s.holes.push(new THREE.Path().absarc(0, 0, bore, 0, TAU, true));
   }
-  return toCreasedNormals(extrude(s, t, bevel, z0, 40, 1), 0.3);
+  return toCreasedNormals(extrude(s, t, bevel, z0, seg, 1), 0.3);
 };
 // Angle that makes wheel b mesh with wheel a, when b sits in direction phi from a.
 export const meshAngle = (za, zb, angA, phi) => -(za / zb) * (angA - phi) + phi + Math.PI + Math.PI / zb;
